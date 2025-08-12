@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Search Player</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1a1a1a, #333);
+    color: white;
+    text-align: center;
+    padding: 20px;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+  }
+
+  input {
+    padding: 10px;
+    width: 60%;
+    font-size: 16px;
+    border-radius: 8px;
+    border: none;
+    margin-bottom: 20px;
+  }
+
+  button {
+    background: #31ff08;
+    border: none;
+    padding: 10px 18px;
+    margin: 10px 5px;
+    color: rgb(0, 0, 0);
+    font-size: 16px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+
+  }
+
+  button:hover {
+    background: #0eff52;
+  }
+
+  .song {
+    background: rgba(255,255,255,0.05);
+    padding: 10px;
+    margin: 10px auto;
+    border-radius: 10px;
+    max-width: 500px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  img {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+  }
+
+  .song-info {
+    flex: 1;
+  }
+
+  a.download-btn {
+    text-decoration: none;
+    background: #2196f3;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: background 0.3s;
+  }
+
+  a.download-btn:hover {
+    background: #1976d2;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎵 Music Search Player</h1>
+
+<input type="text" id="searchBox" placeholder="Search for songs...">
+<button onclick="searchSongs()">Search</button>
+
+<div id="results"></div>
+
+<script>
+let currentAudio = null; // Track currently playing song
+
+async function searchSongs() {
+  const query = document.getElementById("searchBox").value.trim();
+  if (!query) return alert("Please enter a search term");
+
+  const res = await fetch(`https://deezerdevs-deezer.p.rapidapi.com/search?q=${encodeURIComponent(query)}`, {
+    method: "GET",
+    headers: {
+      "x-rapidapi-host": "deezerdevs-deezer.p.rapidapi.com",
+      "x-rapidapi-key": "3c64e2eef1mshc55f94902818161p194914jsn84da2d2249d1" // Replace with your RapidAPI key
+    }
+  }).catch(() => alert("Error fetching data"));
+
+  if (!res) return;
+  const data = await res.json();
+  displayResults(data.data);
+}
+
+function displayResults(songs) {
+  const results = document.getElementById("results");
+  results.innerHTML = "";
+
+  songs.forEach(song => {
+    const songDiv = document.createElement("div");
+    songDiv.className = "song";
+
+    songDiv.innerHTML = `
+      <img src="${song.album.cover_small}" alt="cover">
+      <div class="song-info">
+        <strong>${song.title}</strong><br>
+        ${song.artist.name}
+      </div>
+      <button onclick="playSong('${song.preview}', this)">▶</button>
+      <a href="${song.preview}" class="download-btn" download>⬇</a>
+    `;
+
+    results.appendChild(songDiv);
+  });
+}
+
+function playSong(url, btn) {
+  if (currentAudio && !currentAudio.paused) {
+    currentAudio.pause();
+    btn.textContent = "▶";
+    currentAudio = null;
+    return;
+  }
+
+  if (currentAudio) currentAudio.pause();
+
+  const audio = new Audio(url);
+  currentAudio = audio;
+  audio.play();
+  btn.textContent = "⏸";
+
+  audio.onended = () => {
+    btn.textContent = "▶";
+  };
+}
+</script>
+
+</body>
+</html>
